@@ -21,28 +21,38 @@ const estado = {
 };
 
 // ---------- descargas ----------
-// El archivo va completo dentro del enlace (data:), sin URL temporal blob:, para que
-// funcione aunque una extensión de Chrome intercepte las descargas. Si es muy grande, usa blob:.
-const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+// El servidor (/api/descarga) arma el .xlsx y lo entrega como descarga HTTP normal, para que
+// funcione aunque el navegador tenga extensiones que interceptan descargas (blob:/data: fallan ahí).
 function descargarXlsx(wb, nombre) {
   try {
-    const b64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64', compression: true });
-    const a = document.createElement('a');
-    a.download = nombre;
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    let url = null;
-    if (b64.length < 1500000) {
-      a.href = 'data:' + MIME_XLSX + ';base64,' + b64;
+    const hojas = wb.SheetNames.map(n => {
+      const ws = wb.Sheets[n];
+      return { n, f: XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }), c: (ws['!cols'] || []).map(c => c && c.wch) };
+    });
+    const json = JSON.stringify({ hojas });
+    const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    if (b64.length < 6000) {
+      // archivo chico: enlace GET directo
+      const a = document.createElement('a');
+      a.href = '/api/descarga?n=' + encodeURIComponent(nombre) + '&d=' + b64;
+      a.download = nombre;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1000);
     } else {
-      const bin = atob(b64), bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      url = URL.createObjectURL(new Blob([bytes], { type: MIME_XLSX }));
-      a.href = url;
+      // archivo grande: formulario POST hacia un iframe oculto
+      let ifr = document.getElementById('ifrDescarga');
+      if (!ifr) { ifr = document.createElement('iframe'); ifr.id = 'ifrDescarga'; ifr.name = 'ifrDescarga'; ifr.style.display = 'none'; document.body.appendChild(ifr); }
+      const f = document.createElement('form');
+      f.method = 'POST'; f.action = '/api/descarga'; f.target = 'ifrDescarga'; f.style.display = 'none';
+      for (const [k, v] of [['n', nombre], ['d', json]]) {
+        const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i);
+      }
+      document.body.appendChild(f);
+      f.submit();
+      setTimeout(() => f.remove(), 1000);
     }
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { a.remove(); if (url) URL.revokeObjectURL(url); }, 300000);
     toast('Descargando ' + nombre);
   } catch (e) {
     toast('No se pudo generar el archivo: ' + e.message, 6000);
@@ -146,9 +156,9 @@ async function iniciar() {
 }
 
 // ---------- pestañas ----------
-document.querySelectorAll('.pestanas button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.pestanas button').forEach(x => x.setAttribute('aria-selected', x === b));
-  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('activa', v.id === b.dataset.v));
+document.querySelectorAll('#modoDesc .pestanas button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#modoDesc .pestanas button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('#modoDesc .vista').forEach(v => v.classList.toggle('activa', v.id === b.dataset.v));
 });
 
 // ---------- búsqueda y selección ----------

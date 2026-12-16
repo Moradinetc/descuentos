@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Descuentos en Odoo · etcétera</title>
+<title>Descuentos y precios en Odoo · etcétera</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 30 30 8h24v24L32 54z' fill='%235F249F'/><circle cx='44' cy='20' r='5' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,14 +14,18 @@
 <body>
 <header>
   <img src="data:image/png;base64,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" alt="etcétera">
-  <h1>Descuentos en Odoo</h1>
+  <h1>Descuentos y precios en Odoo</h1>
+  <nav class="modos" role="tablist" aria-label="Qué quieres cambiar">
+    <button role="tab" aria-selected="true" data-modo="modoDesc" id="btnModoDesc">Descuentos</button>
+    <button role="tab" aria-selected="false" data-modo="modoPrec" id="btnModoPrec">Precios</button>
+  </nav>
   <a class="lnk-manual" href="manual.html" target="_blank" rel="noopener">Manual</a>
   <div class="estado-con"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
 </header>
 
 <div id="avisosCfg" style="padding:0 24px;max-width:1700px;margin:12px auto 0"></div>
 
-<main>
+<main id="modoDesc">
   <!-- Origen de los cambios -->
   <section class="panel">
     <div class="pestanas" role="tablist">
@@ -95,11 +99,92 @@
   </section>
 </main>
 
+<!-- ================= MODO PRECIOS ================= -->
+<main id="modoPrec" hidden>
+  <section class="panel">
+    <div class="pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-pv="pvBuscar">Seleccionar productos</button>
+      <button role="tab" aria-selected="false" data-pv="pvExcel">Subir Excel</button>
+    </div>
+
+    <div class="vista activa" id="pvBuscar" role="tabpanel">
+      <div class="fila">
+        <input type="search" id="pQ" placeholder="Referencia interna o nombre (ej. CAP0082, bolso satchel)" autocomplete="off">
+        <button class="btn prim" id="pBtnBuscar">Buscar</button>
+      </div>
+      <div class="fila sub"><span id="pInfoBusq">Busca los productos a los que les vas a cambiar el precio.</span><a class="ayuda" href="manual.html#precios" target="_blank" rel="noopener" title="Cómo cambiar precios" aria-label="Cómo cambiar precios">?</a></div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:32px"><input type="checkbox" id="pChkPagina" aria-label="Seleccionar página"></th>
+            <th>Referencia</th><th>Producto</th><th class="num">Precio actual</th><th>Descuento actual</th>
+          </tr></thead>
+          <tbody id="pTbRes"><tr><td colspan="5" class="vacio">Sin búsqueda todavía.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fila" id="pPaginacion"></div>
+      <div class="barra-sel" id="pBarraSel" hidden>
+        <div class="fila"><b id="pNSel">0 seleccionados</b>
+          <button class="link" style="color:#E9DDF8" id="pBtnTodos">Seleccionar todos los resultados</button>
+          <button class="link" style="color:#cfc9d8" id="pBtnLimpiarSel">Quitar selección</button></div>
+        <div class="fila">
+          <label class="precio-in"><span>$</span><input type="text" inputmode="decimal" id="pPrecioBarra" placeholder="Precio nuevo con IVA" aria-label="Precio nuevo con IVA"></label>
+          <span class="sub" style="color:#cfc9d8" id="pHintBarra">Mismo precio para todos los seleccionados.</span>
+        </div>
+        <div class="fila"><button class="btn prim" id="pBtnAgregarSel" disabled style="background:#fff;color:var(--morado);border-color:#fff">Agregar a cambios</button></div>
+      </div>
+    </div>
+
+    <div class="vista" id="pvExcel" role="tabpanel">
+      <div class="drop" id="pDrop">
+        <strong>Arrastra aquí tu Excel de precios<a class="ayuda" href="manual.html#precios-excel" target="_blank" rel="noopener" title="Formato del Excel de precios" aria-label="Formato del Excel de precios">?</a></strong>
+        Columna A: referencia interna · Columna B: precio nuevo con IVA (ej. 399)
+        <div style="margin-top:12px;justify-content:center" class="fila">
+          <label class="btn prim" style="display:inline-flex;align-items:center">Elegir archivo<input type="file" id="pArchivo" accept=".xlsx,.xls,.csv" hidden></label>
+          <button class="btn" id="pBtnPlantilla">Descargar plantilla</button>
+        </div>
+      </div>
+      <div id="pResExcel"></div>
+    </div>
+  </section>
+
+  <section class="panel lado">
+    <div class="panel-h">
+      <h2>Cambios de precio por aplicar</h2>
+      <span class="sub" id="pCuenta">Vacío</span><a class="ayuda" href="manual.html#precios-revisar" target="_blank" rel="noopener" title="Cómo revisar la lista" aria-label="Cómo revisar la lista">?</a>
+      <button class="btn chico" id="pBtnVaciar" style="margin-left:auto" hidden>Vaciar lista</button>
+    </div>
+    <div class="cuerpo">
+      <label class="chk-redondeo"><input type="checkbox" id="pRedondear" checked> Redondear hacia arriba a terminación en 9 <span class="sub">(412 → 419)</span><a class="ayuda" href="manual.html#precios-redondeo" target="_blank" rel="noopener" title="Cómo funciona el redondeo" aria-label="Cómo funciona el redondeo">?</a></label>
+      <div class="filtros-estado" id="pFiltros"></div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Referencia</th><th>Producto</th><th>Precio</th><th class="num">Cambio</th><th>Acción</th><th></th></tr></thead>
+          <tbody id="pTbCambios"><tr><td colspan="6" class="vacio">Agrega productos desde la búsqueda o sube un Excel.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pie">
+      <label><span>Aplicado por<a class="ayuda" href="manual.html#aplicado-por" target="_blank" rel="noopener" title="Por qué se pide tu nombre" aria-label="Por qué se pide tu nombre">?</a></span><input type="text" id="pUsuario" placeholder="Tu nombre" style="width:170px"></label>
+      <span id="pGrpBitacora" hidden class="fila" style="gap:0"><button class="btn" id="pBtnBitacora">Descargar bitácora</button><a class="ayuda" href="manual.html#precios-bitacora" target="_blank" rel="noopener" title="Qué trae la bitácora de precios" aria-label="Qué trae la bitácora de precios">?</a></span>
+      <button class="btn prim" id="pBtnAplicar" disabled>Aplicar precios en Odoo</button>
+      <div class="progreso" id="pProgreso" hidden><div></div></div>
+    </div>
+  </section>
+</main>
+
 <dialog id="dlgConfirmar"><div class="dlg">
   <h3>¿Aplicar estos cambios en Odoo?</h3>
   <div id="resumenConf"></div>
   <p class="sub"><span id="notaConf"></span><a class="ayuda" href="manual.html#odoo" target="_blank" rel="noopener" title="Qué cambia en Odoo" aria-label="Qué cambia en Odoo">?</a></p>
   <div class="acciones"><button class="btn" value="no" id="btnCancelarConf">Cancelar</button><button class="btn prim" id="btnSiConf">Aplicar</button></div>
+</div></dialog>
+
+<dialog id="pDlgConfirmar"><div class="dlg">
+  <h3>¿Cambiar estos precios en Odoo?</h3>
+  <div id="pResumenConf"></div>
+  <p class="sub" id="pNotaConf"></p>
+  <div class="acciones"><button class="btn" id="pBtnCancelarConf">Cancelar</button><button class="btn prim" id="pBtnSiConf">Cambiar precios</button></div>
 </div></dialog>
 
 <dialog id="dlgClave"><div class="dlg">
@@ -111,5 +196,6 @@
 </div></dialog>
 
 <script src="app.js"></script>
+<script src="precios.js"></script>
 </body>
 </html>
