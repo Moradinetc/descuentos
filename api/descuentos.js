@@ -6,6 +6,7 @@
 //   buscar    → productos por referencia/nombre y filtro de descuento actual
 //   resolver  → referencias internas (Excel) → plantillas de producto
 //   aplicar   → escribe los cambios en product.template y verifica releyendo
+//   aplicarPrecios → cambia list_price (precio de venta con IVA) y verifica releyendo
 
 const base = () => (process.env.ODOO_URL || 'https://etcetera.xmarts.net')
   .replace(/\/odoo\/?$/, '').replace(/\/+$/, '');
@@ -292,6 +293,65 @@ async function accionAplicar(b) {
   return { fecha, resultados };
 }
 
+// ---------- cambios de precio (list_price, con IVA incluido) ----------
+// No hay campos de historial de precio en Odoo: el historial queda en la bitácora de la app.
+const PRECIO_MAX = 100000;
+const redondea2 = n => Math.round(Number(n) * 100) / 100;
+
+async function accionAplicarPrecios(b) {
+  const cambios = Array.isArray(b.cambios) ? b.cambios : [];
+  if (!cambios.length) throw new Error('No hay cambios de precio que aplicar');
+  if (cambios.length > 300) throw new Error('Máximo 300 productos por llamada');
+
+  const ids = [...new Set(cambios.map(c => Number(c.id)).filter(Boolean))];
+  const precioPorId = {};
+  for (const c of cambios) precioPorId[Number(c.id)] = redondea2(c.precio);
+
+  const vivos = (await call(MODELO, 'read', [ids, CAMPOS])).map(limpiarProducto);
+  const vivoPorId = Object.fromEntries(vivos.map(p => [p.id, p]));
+  const resultados = {};
+  const grupos = {}; // precio → ids
+
+  for (const id of ids) {
+    const p = vivoPorId[id];
+    const nuevo = precioPorId[id];
+    if (!p) { resultados[id] = { estado: 'error', msg: 'El producto ya no existe o está archivado' }; continue; }
+    const antes = redondea2(p.precio);
+    const r = resultados[id] = { antes, nuevo, ref: p.ref };
+    if (!(nuevo > 0) || nuevo > PRECIO_MAX) { r.estado = 'error'; r.msg = `Precio inválido (${nuevo})`; continue; }
+    if (Math.abs(nuevo - antes) < 0.005) { r.estado = 'sin_cambio'; r.tipo = 'sin_cambio'; continue; }
+    r.estado = 'ok'; r.tipo = nuevo > antes ? 'subir' : 'bajar';
+    (grupos[nuevo] = grupos[nuevo] || []).push(id);
+  }
+
+  for (const [precio, gids] of Object.entries(grupos)) {
+    for (const lote of trozos(gids, 100)) {
+      try {
+        await call(MODELO, 'write', [lote, { list_price: Number(precio) }]);
+        lote.forEach(id => { resultados[id].estado = 'escrito'; });
+      } catch (e) {
+        for (const id of lote) {
+          try { await call(MODELO, 'write', [[id], { list_price: Number(precio) }]); resultados[id].estado = 'escrito'; }
+          catch (e2) { resultados[id].estado = 'error'; resultados[id].msg = e2.message; }
+        }
+      }
+    }
+  }
+
+  // Verificación: relee el precio escrito
+  const escritos = ids.filter(id => resultados[id] && resultados[id].estado === 'escrito');
+  if (escritos.length) {
+    const despues = (await call(MODELO, 'read', [escritos, CAMPOS])).map(limpiarProducto);
+    for (const p of despues) {
+      const r = resultados[p.id];
+      if (Math.abs(redondea2(p.precio) - r.nuevo) < 0.005) r.estado = 'verificado';
+      else { r.estado = 'error'; r.msg = `Se escribió pero Odoo muestra $${p.precio} (revisar en Odoo)`; }
+      r.despues = p;
+    }
+  }
+  return { resultados };
+}
+
 async function handlerCore(event) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -319,6 +379,7 @@ async function handlerCore(event) {
       case 'buscar': return res(200, await accionBuscar(b));
       case 'resolver': return res(200, await accionResolver(b));
       case 'aplicar': return res(200, await accionAplicar(b));
+      case 'aplicarPrecios': return res(200, await accionAplicarPrecios(b));
       default: return res(400, { error: 'Acción desconocida' });
     }
   } catch (e) {
