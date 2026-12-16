@@ -132,3 +132,17 @@ header .estado-con{margin-left:16px}
 header .lnk-manual{margin-left:auto}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:8px;z-index:99;font-size:13.5px;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- modo Descuentos / Precios ---------- */
+.modos{display:inline-flex;background:var(--fondo);border:1px solid var(--linea);border-radius:10px;padding:3px;gap:2px}
+.modos button{border:0;background:none;padding:6px 14px;border-radius:7px;font-weight:600;font-size:13.5px;color:var(--gris)}
+.modos button[aria-selected=true]{background:var(--blanco);color:var(--morado);box-shadow:0 1px 2px rgba(33,26,44,.12)}
+@media (max-width:760px){header{flex-wrap:wrap}header h1{border-left:0;padding-left:0}}
+.precio-in{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding-left:10px;color:var(--tinta);font-weight:600}
+.precio-in input{border:0;min-width:180px;font-weight:600}
+.precio-in input:focus-visible{outline:none}
+.precio-in:focus-within{outline:2px solid #E9DDF8;outline-offset:2px}
+.chk-redondeo{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}
+.sube{color:var(--ok);font-weight:600}
+.baja{color:var(--err);font-weight:600}
+tr.fila-alerta td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
